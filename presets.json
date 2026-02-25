@@ -1,0 +1,238 @@
+{
+  "presets": [
+    {
+      "name": "Mobius Acid Trip",
+      "builtin": true,
+      "manifold": "mobius_strip",
+      "resolution": 70,
+      "params": {
+        "width": 0.6
+      },
+      "displayMode": "parametric",
+      "palette": "psychedelic",
+      "bloom": true,
+      "bloomStrength": 2.2,
+      "chromatic": true,
+      "chromaticAmount": 0.025,
+      "grain": true,
+      "grainIntensity": 0.18,
+      "autoRotate": true,
+      "rotateSpeed": 3.0
+    },
+    {
+      "name": "Apollonian Nebula",
+      "builtin": true,
+      "manifold": "apollonian_gasket",
+      "resolution": 15,
+      "params": {
+        "iteration_depth": 2
+      },
+      "displayMode": "parametric",
+      "palette": "cosmic",
+      "bloom": true,
+      "bloomStrength": 1.6,
+      "chromatic": true,
+      "chromaticAmount": 0.02,
+      "grain": true,
+      "grainIntensity": 0.1,
+      "autoRotate": true,
+      "rotateSpeed": 0.4
+    },
+    {
+      "name": "Hyperbolic Saddle",
+      "builtin": true,
+      "manifold": "hyperbolic_paraboloid",
+      "resolution": 50,
+      "params": {
+        "scale": 1.5
+      },
+      "displayMode": "wireframe",
+      "palette": "matrix",
+      "bloom": true,
+      "bloomStrength": 2.0,
+      "chromatic": false,
+      "chromaticAmount": 0.005,
+      "grain": false,
+      "grainIntensity": 0.15,
+      "autoRotate": true,
+      "rotateSpeed": 0.7
+    },
+    {
+      "name": "Enneper Waves",
+      "builtin": true,
+      "manifold": "enneper_surface",
+      "resolution": 60,
+      "params": {
+        "order": 1
+      },
+      "displayMode": "parametric",
+      "palette": "ocean",
+      "bloom": true,
+      "bloomStrength": 1.1,
+      "chromatic": true,
+      "chromaticAmount": 0.009,
+      "grain": false,
+      "grainIntensity": 0.15,
+      "autoRotate": true,
+      "rotateSpeed": 1.2
+    },
+    {
+      "name": "Mandelbox Cathedral",
+      "builtin": true,
+      "manifold": "mandelbox",
+      "resolution": 30,
+      "params": {
+        "scale": 2.0,
+        "minRadius": 0.5,
+        "maxIter": 15
+      },
+      "displayMode": "solid",
+      "palette": "neon",
+      "bloom": true,
+      "bloomStrength": 0.8,
+      "chromatic": false,
+      "chromaticAmount": 0.005,
+      "grain": false,
+      "grainIntensity": 0.15,
+      "autoRotate": false,
+      "rotateSpeed": 1.0
+    },
+    {
+      "name": "Julia Dreamer",
+      "builtin": true,
+      "manifold": "julia3d",
+      "resolution": 30,
+      "params": {
+        "maxIter": 14
+      },
+      "displayMode": "solid",
+      "palette": "aurora",
+      "bloom": true,
+      "bloomStrength": 1.3,
+      "chromatic": true,
+      "chromaticAmount": 0.006,
+      "grain": true,
+      "grainIntensity": 0.05,
+      "autoRotate": false,
+      "rotateSpeed": 1.0
+    },
+    {
+      "name": "Mandelbulb Power 8",
+      "builtin": true,
+      "manifold": "mandelbulb",
+      "resolution": 30,
+      "params": {
+        "power": 8,
+        "maxIter": 12,
+        "bailout": 2.0
+      },
+      "displayMode": "solid",
+      "palette": "psychedelic",
+      "bloom": true,
+      "bloomStrength": 1.0,
+      "chromatic": true,
+      "chromaticAmount": 0.01,
+      "grain": false,
+      "grainIntensity": 0.15,
+      "autoRotate": false,
+      "rotateSpeed": 1.0
+    },
+    {
+      "name": "Menger Void",
+      "builtin": true,
+      "manifold": "menger_sponge",
+      "resolution": 30,
+      "params": {
+        "iteration_depth": 2
+      },
+      "displayMode": "solid",
+      "palette": "ocean",
+      "bloom": true,
+      "bloomStrength": 0.6,
+      "chromatic": false,
+      "chromaticAmount": 0.005,
+      "grain": false,
+      "grainIntensity": 0.15,
+      "autoRotate": true,
+      "rotateSpeed": 1.0
+    },
+    {
+      "name": "Fractal Torus Pulse",
+      "builtin": true,
+      "manifold": "fractal_torus",
+      "resolution": 50,
+      "params": {
+        "iteration_depth": 4,
+        "R": 2.0
+      },
+      "displayMode": "parametric",
+      "palette": "fire",
+      "bloom": true,
+      "bloomStrength": 1.8,
+      "chromatic": true,
+      "chromaticAmount": 0.015,
+      "grain": true,
+      "grainIntensity": 0.12,
+      "autoRotate": true,
+      "rotateSpeed": 2.0
+    },
+    {
+      "name": "Cosmic Sphere",
+      "builtin": true,
+      "manifold": "sphere",
+      "resolution": 80,
+      "params": {
+        "radius": 2.0
+      },
+      "displayMode": "solid",
+      "palette": "cosmic",
+      "bloom": true,
+      "bloomStrength": 1.5,
+      "chromatic": false,
+      "chromaticAmount": 0.005,
+      "grain": false,
+      "grainIntensity": 0.15,
+      "autoRotate": true,
+      "rotateSpeed": 0.5
+    },
+    {
+      "name": "Klein Bottle Dream",
+      "builtin": true,
+      "manifold": "klein_bottle",
+      "resolution": 50,
+      "params": {
+        "scale": 2.5
+      },
+      "displayMode": "parametric",
+      "palette": "synthwave",
+      "bloom": true,
+      "bloomStrength": 0.9,
+      "chromatic": true,
+      "chromaticAmount": 0.012,
+      "grain": true,
+      "grainIntensity": 0.08,
+      "autoRotate": true,
+      "rotateSpeed": 0.8
+    },
+    {
+      "name": "Neon Torus",
+      "builtin": true,
+      "manifold": "torus",
+      "resolution": 60,
+      "params": {
+        "R": 2.0,
+        "r": 0.7
+      },
+      "displayMode": "parametric",
+      "palette": "neon",
+      "bloom": true,
+      "bloomStrength": 1.2,
+      "chromatic": true,
+      "chromaticAmount": 0.008,
+      "grain": false,
+      "grainIntensity": 0.15,
+      "autoRotate": true,
+      "rotateSpeed": 1.5
+    }
+  ]
+}

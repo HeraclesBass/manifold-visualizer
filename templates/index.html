@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manifold Geometry Visualizer</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div id="sidebar">
+        <!-- Icon Rail — vertical nav, always visible -->
+        <div class="sidebar-icon-rail">
+            <div class="sidebar-logo" title="Manifold Visualizer">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <polygon points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5" stroke-linejoin="round"/>
+                    <line x1="12" y1="2" x2="12" y2="22" opacity="0.4"/>
+                    <line x1="2" y1="8.5" x2="22" y2="15.5" opacity="0.4"/>
+                    <line x1="22" y1="8.5" x2="2" y2="15.5" opacity="0.4"/>
+                </svg>
+            </div>
+            <div class="icon-rail-tabs">
+                <button class="icon-btn active" data-tab="shapes" data-tooltip="Shapes">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <polygon points="12,3 21,8 21,16 12,21 3,16 3,8" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <button class="icon-btn" data-tab="effects" data-tooltip="Effects">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M12 3l1.5 4.5H18l-3.5 2.8 1.3 4.2L12 12l-3.8 2.5 1.3-4.2L6 7.5h4.5z"/>
+                    </svg>
+                </button>
+                <button class="icon-btn" data-tab="anim" data-tooltip="Animation">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <polygon points="6,4 20,12 6,20" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <button class="icon-btn" data-tab="react" data-tooltip="Reactivity">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <button class="icon-btn" data-tab="live" data-tooltip="Live">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="4"/>
+                        <circle cx="12" cy="12" r="9"/>
+                        <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+                    </svg>
+                </button>
+                <button class="icon-btn" data-tab="journey" data-tooltip="Journey">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 3v4M12 17v4M3 12h4M17 12h4" opacity="0.5"/>
+                        <path d="M12 8l3 4-3 4-3-4z" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <button class="icon-btn gpu-connect-btn" data-tooltip="GPU Status" title="GPU Status">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="4" width="18" height="12" rx="2"/>
+                        <path d="M7 20h10M9 16v4M15 16v4"/>
+                        <path d="M8 8h2v2H8zM11 8h2v2h-2zM14 8h2v2h-2zM8 11h2v2H8zM11 11h2v2h-2zM14 11h2v2h-2z" fill="currentColor" stroke="none" opacity="0.6"/>
+                    </svg>
+                </button>
+            </div>
+            <button class="icon-btn sidebar-collapse-btn" data-tooltip="Collapse" title="Collapse sidebar">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M15 4l-8 8 8 8"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Content Panel — header + active tab -->
+        <div class="sidebar-content">
+            <div class="sidebar-header">
+                <h1>Manifold Visualizer</h1>
+                <span class="sidebar-tab-label" id="sidebar-tab-label">Shapes</span>
+            </div>
+
+            <!-- Shapes Tab -->
+            <div class="tab-panel active" id="tab-shapes">
+                <div class="control-group">
+                    <label for="manifold-select">Manifold Type</label>
+                    <select id="manifold-select">
+                        <optgroup label="Classic">
+                            <option value="torus">Torus</option>
+                            <option value="klein_bottle">Klein Bottle</option>
+                            <option value="mobius_strip">Mobius Strip</option>
+                            <option value="sphere">Sphere</option>
+                            <option value="projective_plane">Projective Plane</option>
+                            <option value="hyperbolic_paraboloid">Hyperbolic Paraboloid</option>
+                            <option value="catenoid">Catenoid</option>
+                            <option value="helicoid">Helicoid</option>
+                            <option value="enneper_surface">Enneper Surface</option>
+                        </optgroup>
+                        <optgroup label="Fractal">
+                            <option value="menger_sponge">Menger Sponge</option>
+                            <option value="sierpinski_tetrahedron">Sierpinski Tetrahedron</option>
+                            <option value="fractal_torus">Fractal Torus</option>
+                            <option value="apollonian_gasket">Apollonian Gasket</option>
+                        </optgroup>
+                        <optgroup label="GPU Fractal">
+                            <option value="mandelbulb">Mandelbulb</option>
+                            <option value="julia3d">Julia 3D</option>
+                            <option value="mandelbox" selected>Mandelbox</option>
+                            <option value="sierpinski">Sierpinski IFS</option>
+                            <option value="kalibox">KaliBox IFS</option>
+                            <option value="pseudokleinian">Pseudo-Kleinian</option>
+                            <option value="amazingsurf">AmazingSurf</option>
+                            <option value="mengermbox">Menger-Mandelbox</option>
+                            <option value="bristorbrot">Bristorbrot</option>
+                            <option value="amazingbox">Amazingbox</option>
+                            <option value="quatmandelbrot">Quat Mandelbrot</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div id="mesh-only-controls">
+                    <div class="control-group">
+                        <label>Resolution <span class="range-value" id="resolution-value">30</span></label>
+                        <input type="range" id="resolution-slider" min="10" max="200" value="30">
+                    </div>
+                </div>
+
+                <div id="param-sliders"></div>
+
+                <div class="control-group" id="autoplay-speed-group">
+                    <label>Play Speed <span class="range-value" id="autoplay-speed-value">1.0</span></label>
+                    <input type="range" id="autoplay-speed-slider" min="0.1" max="5" value="1" step="0.1">
+                </div>
+
+                <div id="mesh-only-controls-2">
+                    <hr class="divider">
+
+                    <div class="control-group">
+                        <label>Display Mode</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="display-mode" value="wireframe"> Wireframe</label>
+                            <label><input type="radio" name="display-mode" value="solid" checked> Solid</label>
+                            <label><input type="radio" name="display-mode" value="parametric"> Parametric Colors</label>
+                        </div>
+                    </div>
+
+                    <div class="control-group checkbox-group">
+                        <label><input type="checkbox" id="curvature-toggle"> Curvature Heatmap</label>
+                    </div>
+                </div>
+
+                <div id="gpu-fractal-controls" class="gpu-fractal-only" style="display:none;">
+                    <div class="control-group">
+                        <label>Focal Length <span class="range-value" id="gpu-focal-length-value">1.5</span></label>
+                        <input type="range" id="gpu-focal-length-slider" min="0.5" max="5" value="1.5" step="0.1">
+                    </div>
+
+                    <hr class="divider">
+
+                    <!-- v7.0 Projection Mode (Task #10) -->
+                    <div class="control-group">
+                        <label>Projection <span class="range-value" id="projection-val">Perspective</span></label>
+                        <select id="projection-mode">
+                            <option value="0">Perspective</option>
+                            <option value="1">Equirectangular (360)</option>
+                            <option value="2">Fisheye (Dome)</option>
+                            <option value="3">Stereo Left</option>
+                            <option value="4">Stereo Right</option>
+                        </select>
+                    </div>
+                    <div class="control-group" id="dome-angle-group" style="display:none;">
+                        <label>Dome Angle <span class="range-value" id="dome-angle-val">180</span></label>
+                        <input type="range" min="30" max="180" step="5" value="180" id="dome-angle-slider">
+                    </div>
+                    <div class="control-group" id="eye-sep-group" style="display:none;">
+                        <label>Eye Separation <span class="range-value" id="eye-sep-val">0.065</span></label>
+                        <input type="range" min="0" max="0.15" step="0.005" value="0.065" id="eye-sep-slider">
+                    </div>
+
+                    <hr class="divider">
+
+                    <div class="control-group">
+                        <label>CSG Operation</label>
+                        <select id="csg-mode-select">
+                            <option value="0">Off</option>
+                            <option value="1">Union</option>
+                            <option value="2">Intersection</option>
+                            <option value="3">Subtraction</option>
+                            <option value="4">Smooth Union</option>
+                        </select>
+                    </div>
+                    <div id="csg-controls" style="display:none;">
+                        <div class="control-group">
+                            <label>Second Fractal</label>
+                            <select id="csg-second-type-select">
+                                <option value="mandelbulb">Mandelbulb</option>
+                                <option value="julia3d">Julia 3D</option>
+                                <option value="mandelbox">Mandelbox</option>
+                                <option value="sierpinski">Sierpinski IFS</option>
+                                <option value="kalibox">KaliBox IFS</option>
+                                <option value="pseudokleinian">Pseudo-Kleinian</option>
+                                <option value="amazingsurf">AmazingSurf</option>
+                                <option value="mengermbox">Menger-Mandelbox</option>
+                                <option value="bristorbrot">Bristorbrot</option>
+                                <option value="amazingbox">Amazingbox</option>
+                                <option value="quatmandelbrot">Quat Mandelbrot</option>
+                            </select>
+                        </div>
+                        <div class="control-group effect-slider" id="csg-smooth-controls" style="display:none;">
+                            <label>Blend Distance <span class="range-value" id="csg-smooth-value">0.1</span></label>
+                            <input type="range" id="csg-smooth-slider" min="0.01" max="0.5" value="0.1" step="0.01">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-group checkbox-group">
+                    <label><input type="checkbox" id="autorotate-toggle"> Auto-Rotate</label>
+                </div>
+                <div class="control-group checkbox-group">
+                    <label><input type="checkbox" id="hide-cursor-toggle"> Hide Cursor</label>
+                </div>
+
+                <div class="control-group" id="rotate-speed-group" style="display:none;">
+                    <label>Rotate Speed <span class="range-value" id="rotate-speed-value">1.0</span></label>
+                    <input type="range" id="rotate-speed-slider" min="0.1" max="5" value="1" step="0.1">
+                </div>
+
+                <div class="control-group">
+                    <label>Fly Speed (WASD) <span class="range-value" id="fly-speed-value">2.0</span></label>
+                    <input type="range" id="fly-speed-slider" min="0.2" max="10" value="2" step="0.1">
+                </div>
+
+                <hr class="divider">
+
+                <div class="btn-row">
+                    <button class="btn" id="screenshot-btn">Screenshot</button>
+                    <button class="btn" id="reset-camera-btn">Reset View</button>
+                </div>
+
+                <div id="info-panel">
+                    <h3>Manifold Info</h3>
+                    <div class="info-row"><span class="info-label">Name</span><span id="info-name">-</span></div>
+                    <div class="info-row"><span class="info-label">Vertices</span><span id="info-vertices">-</span></div>
+                    <div class="info-row"><span class="info-label">Faces</span><span id="info-faces">-</span></div>
+                    <div class="info-row"><span class="info-label">Orientable</span><span id="info-orientable">-</span></div>
+                    <div class="info-row"><span class="info-label">Euler char.</span><span id="info-euler">-</span></div>
+                    <div class="info-row"><span class="info-label">Genus</span><span id="info-genus">-</span></div>
+                </div>
+            </div>
+
+            <!-- Effects Tab -->
+            <div class="tab-panel" id="tab-effects">
+                <div class="control-group">
+                    <label>Color Palette</label>
+                    <div id="palette-grid" class="palette-grid"></div>
+                </div>
+
+                <div class="control-group">
+                    <label>Color Cycle Speed <span class="range-value" id="cycle-speed-value">1.0</span></label>
+                    <input type="range" id="cycle-speed-slider" min="0" max="5" value="1" step="0.1">
+                </div>
+
+                <hr class="divider">
+
+                <div class="control-group checkbox-group">
+                    <label><input type="checkbox" id="bloom-toggle"> Bloom</label>
+                </div>
+                <div id="bloom-controls" style="display:none;">
+                    <div class="control-group effect-slider">
+                        <label>Bloom Strength <span class="range-value" id="bloom-strength-value">0.4</span></label>
+                        <input type="range" id="bloom-strength-slider" min="0" max="1.5" value="0.4" step="0.05">
+                    </div>
+                    <div class="control-group effect-slider">
+                        <label>Bloom Threshold <span class="range-value" id="bloom-threshold-value">0.6</span></label>
+                        <input type="range" id="bloom-threshold-slider" min="0" max="1" value="0.6" step="0.05">
+                    </div>
+                    <div class="control-group effect-slider">
+                        <label>Bloom Radius <span class="range-value" id="bloom-radius-value">0.4</span></label>
+                        <input type="range" id="bloom-radius-slider" min="0" max="2" value="0.4" step="0.05">
+                    </div>
+                </div>
+
+                <div class="control-group checkbox-group">
+                    <label><input type="checkbox" id="chromatic-toggle"> Chromatic Aberration</label>
+                </div>
+                <div class="control-group effect-slider" id="chromatic-controls" style="display:none;">
+                    <label>Aberration Amount <span class="range-value" id="chromatic-amount-value">0.005</span></label>
+                    <input type="range" id="chromatic-amount-slider" min="0" max="0.03" value="0.005" step="0.001">
+                </div>
+
+                <div class="control-group checkbox-group">
+                    <label><input type="checkbox" id="grain-toggle"> Film Grain</label>
+                </div>
+                <div class="control-group effect-slider" id="grain-controls" style="display:none;">
+                    <label>Grain Intensity <span class="range-value" id="grain-intensity-value">0.15</span></label>
+                    <input type="range" id="grain-intensity-slider" min="0" max="0.5" value="0.15" step="0.01">
+                </div>
+
+                <div class="control-group checkbox-group">
+                    <label><input type="checkbox" id="dof-toggle"> Depth of Field</label>
+                </div>
+                <div id="dof-controls" style="display:none;">
+                    <div class="control-group effect-slider">
+                        <label>DOF Focal Length <span class="range-value" id="dof-focal-value">5.0</span></label>
+                        <input type="range" id="dof-focal-slider" min="0.5" max="20" value="5" step="0.5">
+                    </div>
+                    <div class="control-group effect-slider">
+                        <label>DOF Aperture <span class="range-value" id="dof-aperture-value">0.025</span></label>
+                        <input type="range" id="dof-aperture-slider" min="0" max="0.1" value="0.025" step="0.005">
+                    </div>
+                </div>
+
+                <div class="control-group checkbox-group">
+                    <label><input type="checkbox" id="temporal-toggle" checked> Temporal Accumulation</label>
+                </div>
+                <div id="temporal-controls">
+                    <div class="control-group effect-slider">
+                        <label>Temporal Strength <span class="range-value" id="temporal-strength-value">0.8</span></label>
+                        <input type="range" id="temporal-strength-slider" min="0" max="1" value="0.8" step="0.05">
+                    </div>
+                </div>
+
+                <!-- v7.0 Path Tracing (Task #12) -->
+                <div class="control-group checkbox-group gpu-fractal-only" style="display:none;">
+                    <label>
+                        <input type="checkbox" id="pt-toggle">
+                        Path Tracing <span id="pt-status" class="range-value">Off</span>
+                    </label>
+                </div>
+                <div id="pt-convergence" class="control-group gpu-fractal-only" style="display:none;">
+                    <label>PT Convergence</label>
+                    <div class="convergence-bar">
+                        <div id="pt-convergence-fill" style="width:0%;height:4px;background:var(--accent);border-radius:2px;transition:width 0.25s;"></div>
+                    </div>
+                </div>
+
+                <div id="volumetric-controls" class="gpu-fractal-only" style="display:none;">
+                    <div class="control-group effect-slider">
+                        <label>Volumetric Intensity <span class="range-value" id="volumetric-intensity-value">0.3</span></label>
+                        <input type="range" id="volumetric-intensity-slider" min="0" max="1" value="0.3" step="0.05">
+                    </div>
+                </div>
+
+                <div id="step-glow-controls" class="gpu-fractal-only" style="display:none;">
+                    <div class="control-group effect-slider">
+                        <label>Step Glow <span class="range-value" id="step-glow-value">0.0</span></label>
+                        <input type="range" id="step-glow-slider" min="0" max="1" value="0" step="0.05">
+                    </div>
+                </div>
+
+                <div id="specular-fresnel-controls" class="gpu-fractal-only" style="display:none;">
+                    <div class="control-group effect-slider">
+                        <label>Specular <span class="range-value" id="specular-strength-value">0.0</span></label>
+                        <input type="range" id="specular-strength-slider" min="0" max="1" value="0" step="0.05">
+                    </div>
+                    <div class="control-group effect-slider">
+                        <label>Fresnel Rim <span class="range-value" id="fresnel-strength-value">0.0</span></label>
+                        <input type="range" id="fresnel-strength-slider" min="0" max="1" value="0" step="0.05">
+                    </div>
+                </div>
+
+                <hr class="divider gpu-fractal-only" style="display:none;">
+
+                <div id="visual-quality-controls" class="gpu-fractal-only" style="display:none;">
+                    <div class="control-group">
+                        <label>Orbit Trap</label>
+                        <select id="orbit-trap-select">
+                            <option value="0">Off</option>
+                            <option value="1">Point</option>
+                            <option value="2">Line</option>
+                            <option value="3">Plane</option>
+                        </select>
+                    </div>
+                    <div id="orbit-trap-point-controls" style="display:none;">
+                        <div class="control-group effect-slider">
+                            <label>Trap X <span class="range-value" id="orbit-trap-x-value">0.0</span></label>
+                            <input type="range" id="orbit-trap-x-slider" min="-2" max="2" value="0" step="0.05">
+                        </div>
+                        <div class="control-group effect-slider">
+                            <label>Trap Y <span class="range-value" id="orbit-trap-y-value">0.0</span></label>
+                            <input type="range" id="orbit-trap-y-slider" min="-2" max="2" value="0" step="0.05">
+                        </div>
+                        <div class="control-group effect-slider">
+                            <label>Trap Z <span class="range-value" id="orbit-trap-z-value">0.0</span></label>
+                            <input type="range" id="orbit-trap-z-slider" min="-2" max="2" value="0" step="0.05">
+                        </div>
+                    </div>
+
+                    <div class="control-group checkbox-group">
+                        <label><input type="checkbox" id="soft-shadow-toggle"> Soft Shadows</label>
+                    </div>
+                    <div id="shadow-controls" style="display:none;">
+                        <div class="control-group effect-slider">
+                            <label>Shadow Softness <span class="range-value" id="shadow-softness-value">0.5</span></label>
+                            <input type="range" id="shadow-softness-slider" min="0.1" max="1" value="0.5" step="0.05">
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Ambient Occlusion</label>
+                        <select id="ao-quality-select">
+                            <option value="2" selected>Fast (2 samples)</option>
+                            <option value="5">Quality (5 samples)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group checkbox-group">
+                        <label><input type="checkbox" id="fog-tint-toggle"> Palette Fog</label>
+                    </div>
+                    <div id="fog-tint-controls" style="display:none;">
+                        <div class="control-group effect-slider">
+                            <label>Fog Blend <span class="range-value" id="fog-tint-value">0.5</span></label>
+                            <input type="range" id="fog-tint-slider" min="0" max="1" value="0.5" step="0.05">
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="divider">
+
+                <div class="control-group">
+                    <label>Tone Mapping</label>
+                    <select id="tone-mapping-select">
+                        <option value="0" selected>Linear (Gamma Only)</option>
+                        <option value="1">Reinhard</option>
+                        <option value="2">ACES Filmic</option>
+                    </select>
+                </div>
+
+                <div class="control-group checkbox-group">
+                    <label><input type="checkbox" id="color-grading-toggle"> Color Grading</label>
+                </div>
+                <div id="color-grading-controls" style="display:none;">
+                    <div class="control-group effect-slider">
+                        <label>Exposure <span class="range-value" id="cg-exposure-value">1.0</span></label>
+                        <input type="range" id="cg-exposure-slider" min="0.2" max="3" value="1" step="0.05">
+                    </div>
+                    <div class="control-group effect-slider">
+                        <label>Contrast <span class="range-value" id="cg-contrast-value">1.0</span></label>
+                        <input type="range" id="cg-contrast-slider" min="0.5" max="2" value="1" step="0.05">
+                    </div>
+                    <div class="control-group effect-slider">
+                        <label>Saturation <span class="range-value" id="cg-saturation-value">1.0</span></label>
+                        <input type="range" id="cg-saturation-slider" min="0" max="2" value="1" step="0.05">
+                    </div>
+                </div>
+
+                <div class="control-group checkbox-group">
+                    <label><input type="checkbox" id="vignette-toggle"> Vignette</label>
+                </div>
+                <div id="vignette-controls" style="display:none;">
+                    <div class="control-group effect-slider">
+                        <label>Vignette Strength <span class="range-value" id="vignette-strength-value">0.5</span></label>
+                        <input type="range" id="vignette-strength-slider" min="0" max="1" value="0.5" step="0.05">
+                    </div>
+                    <div class="control-group effect-slider">
+                        <label>Vignette Softness <span class="range-value" id="vignette-softness-value">0.5</span></label>
+                        <input type="range" id="vignette-softness-slider" min="0.1" max="1" value="0.5" step="0.05">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Background</label>
+                    <div id="background-grid" class="background-grid">
+                        <div class="bg-swatch active" data-bg="off">
+                            <div class="bg-preview bg-preview-off"></div>
+                            <span>Off</span>
+                        </div>
+                        <div class="bg-swatch" data-bg="void">
+                            <div class="bg-preview bg-preview-void"></div>
+                            <span>Void</span>
+                        </div>
+                        <div class="bg-swatch" data-bg="nebula">
+                            <div class="bg-preview bg-preview-nebula"></div>
+                            <span>Nebula</span>
+                        </div>
+                        <div class="bg-swatch" data-bg="starfield">
+                            <div class="bg-preview bg-preview-starfield"></div>
+                            <span>Starfield</span>
+                        </div>
+                        <div class="bg-swatch" data-bg="plasma">
+                            <div class="bg-preview bg-preview-plasma"></div>
+                            <span>Plasma</span>
+                        </div>
+                        <div class="bg-swatch" data-bg="echo">
+                            <div class="bg-preview bg-preview-echo"></div>
+                            <span>Echo</span>
+                        </div>
+                        <div class="bg-swatch" data-bg="deep">
+                            <div class="bg-preview bg-preview-deep"></div>
+                            <span>Deep</span>
+                        </div>
+                        <div class="bg-swatch" data-bg="grid">
+                            <div class="bg-preview bg-preview-grid"></div>
+                            <span>Grid</span>
+                        </div>
+                        <div class="bg-swatch" data-bg="warp">
+                            <div class="bg-preview bg-preview-warp"></div>
+                            <span>Warp</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- v7.0 Multi-Light System -->
+                <div class="control-section gpu-fractal-only">
+                    <div class="section-header">
+                        <h4>Multi-Light System</h4>
+                        <label class="toggle-label">
+                            <input type="checkbox" id="multi-light-toggle">
+                            <span>Enable</span>
+                        </label>
+                    </div>
+                    <div id="light-controls" style="display:none;">
+                        <div class="control-group checkbox-group">
+                            <label><input type="checkbox" id="legacy-lighting-toggle" checked> Legacy Single Light</label>
+                        </div>
+                        <div id="light-cards"></div>
+                    </div>
+                </div>
+
+                <!-- v7.0 Layer Compositor (Task #15) -->
+                <div class="control-section gpu-fractal-only">
+                    <div class="section-header">
+                        <h4>Layer Compositor</h4>
+                        <label class="toggle-label">
+                            <input type="checkbox" id="compositor-toggle">
+                            <span>Enable</span>
+                        </label>
+                    </div>
+                    <div id="compositor-controls" style="display:none;">
+                        <div class="control-group">
+                            <label>Layer 1 Type</label>
+                            <select id="compositor-layer1-type">
+                                <!-- Populated dynamically from GPU_FRACTALS -->
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>Layer 1 Opacity <span class="range-value" id="comp-opacity1-val">1.0</span></label>
+                            <input type="range" min="0" max="1" step="0.05" value="1.0" id="comp-opacity1">
+                        </div>
+                        <div class="control-group">
+                            <label>Blend Mode</label>
+                            <select id="compositor-blend-mode">
+                                <option value="0">Additive</option>
+                                <option value="1">Multiply</option>
+                                <option value="2">Screen</option>
+                                <option value="3">Difference</option>
+                                <option value="4">Overlay</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>Feedback <span class="range-value" id="comp-feedback-val">0.0</span></label>
+                            <input type="range" min="0" max="0.95" step="0.05" value="0" id="comp-feedback">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Animation Tab -->
+            <div class="tab-panel" id="tab-anim">
+                <div class="control-group">
+                    <label>Animation Timeline</label>
+                    <div class="btn-row">
+                        <button class="btn" id="anim-play-btn">Play</button>
+                        <button class="btn" id="anim-pause-btn">Pause</button>
+                        <button class="btn" id="anim-reset-btn">Reset</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Timeline Position <span class="range-value" id="anim-time-value">0.0</span></label>
+                    <input type="range" id="anim-timeline-slider" min="0" max="30" value="0" step="0.1">
+                </div>
+
+                <div class="control-group">
+                    <label>Duration (sec) <span class="range-value" id="anim-duration-value">30</span></label>
+                    <input type="range" id="anim-duration-slider" min="5" max="60" value="30" step="1">
+                </div>
+
+                <div class="control-group checkbox-group">
+                    <label><input type="checkbox" id="anim-loop-toggle" checked> Loop</label>
+                </div>
+
+                <hr class="divider">
+
+                <hr class="divider">
+
+                <div class="control-group gpu-fractal-only" style="display:none;">
+                    <label>Morph</label>
+                    <div class="control-group effect-slider">
+                        <label>Morph Factor <span class="range-value" id="morph-factor-value">0.0</span></label>
+                        <input type="range" id="morph-factor-slider" min="0" max="1" value="0" step="0.01">
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn" id="morph-auto-btn">Auto-Morph</button>
+                    </div>
+                </div>
+
+                <hr class="divider">
+
+                <div class="control-group">
+                    <label>Animation Path</label>
+                    <select id="anim-path-select">
+                        <option value="Default">Default</option>
+                        <option value="Mandelbulb Descent">Mandelbulb Descent</option>
+                        <option value="Mandelbox Cathedral">Mandelbox Cathedral</option>
+                        <option value="Julia Metamorphosis">Julia Metamorphosis</option>
+                        <option value="Fractal Zoom">Fractal Zoom</option>
+                    </select>
+                </div>
+
+                <hr class="divider">
+
+                <div class="control-group">
+                    <label>Recording</label>
+                    <div class="btn-row">
+                        <button class="btn" id="record-start-btn">Start Rec</button>
+                        <button class="btn" id="record-stop-btn">Stop Rec</button>
+                    </div>
+                </div>
+
+                <hr class="divider gpu-fractal-only" style="display:none;">
+
+                <!-- v10.0: HQ Render Engine -->
+                <div class="control-section gpu-fractal-only" id="hq-render-section" style="display:none;">
+                    <h4 style="color:var(--accent); margin-bottom:8px;">HQ Render (A100)</h4>
+
+                    <div class="control-group">
+                        <label>Quality Preset</label>
+                        <select id="hq-quality-select">
+                            <option value="draft">Draft (1x)</option>
+                            <option value="standard" selected>Standard (2x)</option>
+                            <option value="ultra">Ultra (4x, PT×8)</option>
+                            <option value="extreme">Extreme (4x 8K, PT×32)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Format</label>
+                        <select id="hq-format-select">
+                            <option value="png" selected>PNG</option>
+                            <option value="exr">EXR (HDR)</option>
+                        </select>
+                    </div>
+
+                    <div class="btn-row">
+                        <button class="btn hq-btn" id="hq-snapshot-btn">Render Snapshot</button>
+                    </div>
+
+                    <hr class="divider" style="margin:8px 0;">
+
+                    <div class="btn-row">
+                        <button class="btn hq-btn" id="hq-record-btn">Record HQ</button>
+                        <button class="btn hq-btn" id="hq-stop-render-btn" style="display:none;">Stop &amp; Render</button>
+                    </div>
+                    <div id="hq-capture-info" style="display:none; font-size:0.75em; color:var(--accent); margin-top:4px;">
+                        <span id="hq-capture-count">0</span> keyframes
+                        (<span id="hq-capture-duration">0.0</span>s)
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div id="hq-progress" style="display:none; margin-top:8px;">
+                        <div class="hq-progress-bar">
+                            <div class="hq-progress-fill" id="hq-progress-fill"></div>
+                        </div>
+                        <div id="hq-progress-text" style="font-size:0.72em; color:var(--text-secondary); margin-top:2px;"></div>
+                    </div>
+
+                    <!-- Gallery -->
+                    <div id="hq-gallery" style="margin-top:8px;"></div>
+                </div>
+            </div>
+
+            <!-- React Tab (Reactivity Bindings) -->
+            <div class="tab-panel" id="tab-react">
+                <div class="control-group">
+                    <label>Spectrum</label>
+                    <canvas id="spectrum-canvas" width="260" height="90"></canvas>
+                </div>
+
+                <div class="control-group">
+                    <label>Binding Template</label>
+                    <select id="react-template-select">
+                        <option value="">Custom</option>
+                        <optgroup label="General">
+                            <option value="Subtle" selected>Subtle</option>
+                            <option value="Intense">Intense</option>
+                            <option value="Ambient Flow">Ambient Flow</option>
+                        </optgroup>
+                        <optgroup label="GPU Fractal">
+                            <option value="GPU Fractal Focus">GPU Fractal Focus</option>
+                            <option value="Fractal Breathing">Fractal Breathing</option>
+                            <option value="Bass Destroyer">Bass Destroyer</option>
+                            <option value="Spectral Cathedral">Spectral Cathedral</option>
+                            <option value="Hyperspace">Hyperspace</option>
+                            <option value="Crystalline">Crystalline</option>
+                        </optgroup>
+                        <optgroup label="Fractal-Specific">
+                            <option value="Mandelbox Architect">Mandelbox Architect</option>
+                            <option value="Mandelbulb Sculptor">Mandelbulb Sculptor</option>
+                            <option value="Julia Navigator">Julia Navigator</option>
+                            <option value="Sierpinski Architect">Sierpinski Architect</option>
+                            <option value="Kali Cathedral">Kali Cathedral</option>
+                            <option value="Kleinian Explorer">Kleinian Explorer</option>
+                            <option value="ABox Organic">ABox Organic</option>
+                            <option value="Menger Architect">Menger Architect</option>
+                            <option value="Bristorbrot Coral">Bristorbrot Coral</option>
+                            <option value="Amazingbox Spiral">Amazingbox Spiral</option>
+                            <option value="Quat Mandelbrot Flow">Quat Mandelbrot Flow</option>
+                        </optgroup>
+                        <optgroup label="Performance">
+                            <option value="Radio Visualizer">Radio Visualizer</option>
+                            <option value="Beat Machine">Beat Machine</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="control-group checkbox-group">
+                    <label><input type="checkbox" id="react-enabled-toggle" checked> Reactivity Enabled</label>
+                </div>
+
+                <hr class="divider">
+
+                <!-- Node Graph Cable Visualization -->
+                <div id="react-node-graph">
+                    <svg id="react-cables-svg"></svg>
+                    <div class="node-graph-columns">
+                        <div class="node-column" id="react-sources">
+                            <!-- Populated by JS -->
+                        </div>
+                        <div class="node-column" id="react-targets">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="divider">
+
+                <div id="react-bindings-list"></div>
+
+                <div class="btn-row" style="margin-top:8px;">
+                    <button class="btn" id="react-add-btn">+ Add Binding</button>
+                </div>
+            </div>
+
+            <!-- Live Tab (Performance Controls) -->
+            <div class="tab-panel" id="tab-live">
+                <!-- Audio Source -->
+                <div class="control-group">
+                    <label>Audio Source</label>
+                    <div class="btn-row">
+                        <button class="btn" id="audio-mic-btn">Mic</button>
+                        <button class="btn" id="audio-file-btn">File</button>
+                        <button class="btn" id="audio-radio-btn">Radio</button>
+                    </div>
+                    <input type="file" id="audio-file-input" accept="audio/*" style="display:none;">
+                </div>
+
+                <!-- Now Playing (visible when radio source active) -->
+                <div id="now-playing-panel" style="display:none;">
+                    <div class="info-row"><span class="info-label">Track</span><span id="np-track">-</span></div>
+                    <div class="info-row"><span class="info-label">BPM</span><span id="np-bpm">-</span></div>
+                    <div class="info-row"><span class="info-label">Key</span><span id="np-key">-</span></div>
+                </div>
+
+                <!-- Audio Status -->
+                <div id="audio-status" class="info-row" style="font-size:0.72em; color:#5a7a9a; margin:4px 0;">
+                    <span id="audio-status-text">Audio: inactive</span>
+                </div>
+
+                <!-- BPM Control -->
+                <div class="control-group">
+                    <label>BPM <span class="range-value" id="bpm-value">140</span></label>
+                    <input type="range" id="bpm-slider" min="60" max="200" value="140" step="1">
+                </div>
+
+                <div class="control-group checkbox-group">
+                    <label><input type="checkbox" id="audio-reactive-toggle"> Audio Reactive</label>
+                </div>
+
+                <hr class="divider">
+
+                <!-- Instrument Triggers -->
+                <div class="control-group">
+                    <label>Instruments <span style="color:#3a5a7a; font-size:0.7em;">(keys: K S H D)</span></label>
+                    <div class="btn-row">
+                        <button class="btn live-trigger" data-instrument="kick">Kick</button>
+                        <button class="btn live-trigger" data-instrument="snare">Snare</button>
+                        <button class="btn live-trigger" data-instrument="hat">Hat</button>
+                        <button class="btn live-trigger" data-instrument="drop">Drop</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Bass Type</label>
+                    <div class="btn-row" style="flex-wrap:wrap;">
+                        <button class="btn live-bass" data-type="classic">Classic</button>
+                        <button class="btn live-bass" data-type="growl">Growl</button>
+                        <button class="btn live-bass" data-type="fm">FM</button>
+                        <button class="btn live-bass" data-type="neuro">Neuro</button>
+                        <button class="btn live-bass" data-type="riddim">Riddim</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>FX</label>
+                    <div class="btn-row">
+                        <button class="btn live-fx" data-type="impact">Impact</button>
+                        <button class="btn live-fx" data-type="riser">Riser</button>
+                        <button class="btn live-fx" data-type="sweep">Sweep</button>
+                    </div>
+                </div>
+
+                <hr class="divider">
+
+                <!-- Pattern Sequencer -->
+                <div class="control-group">
+                    <label>Drum Patterns</label>
+                    <select id="pattern-select">
+                        <option value="dubstep_classic">Dubstep Classic</option>
+                        <option value="dubstep_heavy_drop">Dubstep Heavy</option>
+                        <option value="dnb_two_step">DnB Two-Step</option>
+                        <option value="dnb_jungle">DnB Jungle</option>
+                        <option value="house_four_floor">House 4/4</option>
+                        <option value="bassnectar_style">Bassnectar</option>
+                        <option value="riddim_minimal">Riddim</option>
+                    </select>
+                    <div class="btn-row" style="margin-top:6px;">
+                        <button class="btn" id="pattern-start-btn">Start</button>
+                        <button class="btn" id="pattern-stop-btn">Stop</button>
+                    </div>
+                </div>
+
+                <hr class="divider">
+
+                <!-- Audio Levels -->
+                <div id="audio-levels" style="margin-top:8px;">
+                    <div class="info-row"><span class="info-label">Bass</span><span id="audio-bass">-</span></div>
+                    <div class="info-row"><span class="info-label">Mid</span><span id="audio-mid">-</span></div>
+                    <div class="info-row"><span class="info-label">Treble</span><span id="audio-treble">-</span></div>
+                    <div class="info-row"><span class="info-label">Beat</span><span id="audio-beat">-</span></div>
+                </div>
+
+                <div class="control-group">
+                    <label>Sensitivity <span class="range-value" id="audio-sensitivity-value">0.5</span></label>
+                    <input type="range" id="audio-sensitivity-slider" min="0.1" max="1" value="0.5" step="0.1">
+                </div>
+            </div>
+
+            <!-- Journey Tab -->
+            <div class="tab-panel" id="tab-journey">
+                <div class="control-group checkbox-group">
+                    <label><input type="checkbox" id="journey-enabled-toggle"> Journey Mode</label>
+                </div>
+
+                <div class="control-group">
+                    <label>Journey Preset</label>
+                    <select id="journey-preset-select">
+                        <option value="">-- Select Journey --</option>
+                        <option value="Deep Space Drift">Deep Space Drift</option>
+                        <option value="Acid Geometry">Acid Geometry</option>
+                        <option value="Meditation Flow">Meditation Flow</option>
+                        <option value="Dance Machine">Dance Machine</option>
+                        <option value="Cosmic Cathedral">Cosmic Cathedral</option>
+                        <option value="Digital Organism">Digital Organism</option>
+                        <option value="Neon Hyperdrive">Neon Hyperdrive</option>
+                        <option value="Void Explorer">Void Explorer</option>
+                    </select>
+                    <div id="journey-description" style="font-size:0.72em; color:#5a7a9a; margin-top:4px;"></div>
+                </div>
+
+                <!-- Mood Indicator -->
+                <div class="control-group">
+                    <label>Current Mood</label>
+                    <div id="journey-mood-indicator" class="mood-indicator">
+                        <span class="mood-dot" data-mood="sustain"></span>
+                        <span id="journey-mood-text">sustain</span>
+                    </div>
+                </div>
+
+                <!-- Scene Dots -->
+                <div class="control-group">
+                    <label>Scene <span id="journey-scene-name" style="color:#00d4ff; float:right; text-transform:none;"></span></label>
+                    <div id="journey-scene-dots" class="scene-dots"></div>
+                </div>
+
+                <hr class="divider">
+
+                <!-- LFO Section -->
+                <div class="control-group checkbox-group">
+                    <label><input type="checkbox" id="lfo-enabled-toggle"> LFO Oscillators</label>
+                </div>
+
+                <div class="control-group">
+                    <label>LFO Template</label>
+                    <select id="lfo-template-select">
+                        <option value="">Custom</option>
+                        <option value="Gentle Breathing">Gentle Breathing</option>
+                        <option value="Deep Pulse">Deep Pulse</option>
+                        <option value="Chaos Drift">Chaos Drift</option>
+                        <option value="Rhythmic Morph">Rhythmic Morph</option>
+                    </select>
+                </div>
+
+                <div id="lfo-cards-list"></div>
+
+                <div class="btn-row" style="margin-top:8px;">
+                    <button class="btn" id="lfo-add-btn">+ Add LFO</button>
+                </div>
+
+                <hr class="divider">
+
+                <!-- Energy Canvas -->
+                <div class="control-group">
+                    <label>Energy (30s)</label>
+                    <canvas id="energy-canvas" width="260" height="50"></canvas>
+                </div>
+            </div>
+
+            <div id="loading-indicator"><span class="spinner"></span>Generating mesh...</div>
+            <div id="error-message"></div>
+        </div>
+
+        <!-- Resize Handle -->
+        <div class="sidebar-resize-handle"></div>
+    </div>
+
+    <!-- Mobile hamburger toggle -->
+    <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+    </button>
+
+    <div id="canvas-container"></div>
+
+    <!-- Performance overlay (toggle with P key) -->
+    <div id="perf-overlay" style="display:none;"></div>
+
+    <!-- v9.0: GPU Status Panel (auto-connect, inline) -->
+    <div id="gpu-status-panel" class="gpu-status-panel" style="display:none;">
+        <div class="gpu-status-header">
+            <span class="gpu-status-dot" id="gpu-status-dot"></span>
+            <span id="gpu-status-text">Connecting...</span>
+        </div>
+        <div id="gpu-server-info" class="gpu-server-info" style="display:none;">
+            <div class="gpu-info-grid">
+                <span class="gpu-info-label">GPU</span>
+                <span id="gpu-info-model">—</span>
+                <span class="gpu-info-label">VRAM</span>
+                <span id="gpu-info-vram">—</span>
+                <span class="gpu-info-label">Driver</span>
+                <span id="gpu-info-driver">—</span>
+                <span class="gpu-info-label">Server</span>
+                <span id="gpu-info-version">—</span>
+                <span class="gpu-info-label">Shaders</span>
+                <span id="gpu-info-shaders">—</span>
+                <span class="gpu-info-label">Latency</span>
+                <span id="gpu-info-latency">—</span>
+            </div>
+        </div>
+        <button class="btn gpu-reconnect-btn" id="gpu-reconnect-btn">Reconnect</button>
+    </div>
+
+    <!-- Recording indicator -->
+    <div id="recording-indicator">REC 0:00</div>
+
+    <!-- Fullscreen floating controls -->
+    <div class="fullscreen-controls">
+        <button class="btn" id="exit-fullscreen-btn">Exit Fullscreen</button>
+    </div>
+
+    <!-- Keyboard shortcuts overlay -->
+    <div id="shortcuts-overlay">
+        <div id="shortcuts-panel">
+            <h2>Keyboard Shortcuts</h2>
+            <div class="shortcut-row"><span>Toggle auto-rotate</span><span class="shortcut-key">Space</span></div>
+            <div class="shortcut-row"><span>Fullscreen</span><span class="shortcut-key">F</span></div>
+            <div class="shortcut-row"><span>Toggle bloom</span><span class="shortcut-key">B</span></div>
+            <div class="shortcut-row"><span>Reset camera</span><span class="shortcut-key">R</span></div>
+            <div class="shortcut-row"><span>Prev/Next manifold</span><span class="shortcut-key">Shift + &larr; &rarr;</span></div>
+            <div class="shortcut-row"><span>Resolution +/-</span><span class="shortcut-key">Shift + &uarr; &darr;</span></div>
+            <div class="shortcut-row"><span>Load preset 1-9</span><span class="shortcut-key">1-9</span></div>
+            <div class="shortcut-row"><span>Performance overlay</span><span class="shortcut-key">P</span></div>
+            <div class="shortcut-row"><span>Show shortcuts</span><span class="shortcut-key">?</span></div>
+            <div class="shortcut-row"><span>Close / Exit</span><span class="shortcut-key">Esc</span></div>
+            <h3 style="color:#00d4ff; margin-top:12px; font-size:0.85em;">Fly Camera</h3>
+            <div class="shortcut-row"><span>Forward / Back</span><span class="shortcut-key">W S</span></div>
+            <div class="shortcut-row"><span>Strafe Left / Right</span><span class="shortcut-key">A D</span></div>
+            <div class="shortcut-row"><span>Up / Down</span><span class="shortcut-key">E Q</span></div>
+            <h3 style="color:#00d4ff; margin-top:12px; font-size:0.85em;">Look</h3>
+            <div class="shortcut-row"><span>Look Up / Down</span><span class="shortcut-key">&uarr; &darr;</span></div>
+            <div class="shortcut-row"><span>Look Left / Right</span><span class="shortcut-key">&larr; &rarr;</span></div>
+            <h3 style="color:#00d4ff; margin-top:12px; font-size:0.85em;">Live Performance (Live tab)</h3>
+            <div class="shortcut-row"><span>Kick</span><span class="shortcut-key">K</span></div>
+            <div class="shortcut-row"><span>Snare</span><span class="shortcut-key">S</span></div>
+            <div class="shortcut-row"><span>Hi-Hat</span><span class="shortcut-key">H</span></div>
+            <div class="shortcut-row"><span>Drop</span><span class="shortcut-key">D</span></div>
+            <div class="shortcut-row"><span>Bass (Classic/Growl/FM/Neuro)</span><span class="shortcut-key">Z C V N</span></div>
+            <div class="shortcut-row"><span>Impact FX</span><span class="shortcut-key">X</span></div>
+            <div style="margin-top: 16px; text-align: center;">
+                <button class="btn" onclick="document.getElementById('shortcuts-overlay').classList.remove('visible')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import * as engine from '/static/js/engine.js';
+        const ui = await import(`/static/js/ui.js?v=${Date.now()}`);
+
+        // Dynamic module loading — each module is optional
+        let modulesLoaded = {};
+
+        async function loadOptionalModule(name, path) {
+            try {
+                const mod = await import(path);
+                modulesLoaded[name] = mod;
+                return mod;
+            } catch (e) {
+                console.warn(`Optional module ${name} not available:`, e.message);
+                return null;
+            }
+        }
+
+        // Initialize core engine
+        engine.init(document.getElementById('canvas-container'));
+
+        // Load optional modules in parallel
+        const v = Date.now();
+        const [shadersMod, fractalsMod, postMod, colorsMod, audioMod, animMod, presetsMod, reactivityMod, liveMod, lfoMod, journeyMod, lightsMod, projectionMod, compositorMod, remoteGPUMod, hqRenderMod] = await Promise.all([
+            loadOptionalModule('shaders', `/static/js/shaders.js?v=${v}`),
+            loadOptionalModule('fractals', `/static/js/fractals.js?v=${v}`),
+            loadOptionalModule('postprocessing', `/static/js/postprocessing.js?v=${v}`),
+            loadOptionalModule('colors', `/static/js/colors.js?v=${v}`),
+            loadOptionalModule('audio', `/static/js/audio.js?v=${v}`),
+            loadOptionalModule('animation', `/static/js/animation.js?v=${v}`),
+            loadOptionalModule('presets', `/static/js/presets.js?v=${v}`),
+            loadOptionalModule('reactivity', `/static/js/reactivity.js?v=${v}`),
+            loadOptionalModule('live', `/static/js/live.js?v=${v}`),
+            loadOptionalModule('lfo', `/static/js/lfo.js?v=${v}`),
+            loadOptionalModule('journey', `/static/js/journey.js?v=${v}`),
+            loadOptionalModule('lights', `/static/js/lights.js?v=${v}`),
+            loadOptionalModule('projection', `/static/js/projection.js?v=${v}`),
+            loadOptionalModule('compositor', `/static/js/compositor.js?v=${v}`),
+            loadOptionalModule('remoteGPU', `/static/js/remote-gpu.js?v=${v}`),
+            loadOptionalModule('hqRender', `/static/js/hq-render.js?v=${v}`),
+        ]);
+
+        // Register loaded modules with engine
+        engine.registerModules({
+            shaders: shadersMod,
+            fractals: fractalsMod,
+            postprocessing: postMod,
+            colors: colorsMod,
+            audio: audioMod,
+            animation: animMod,
+            presets: presetsMod,
+            reactivity: reactivityMod,
+            live: liveMod,
+            lfo: lfoMod,
+            journey: journeyMod,
+            lights: lightsMod,
+            projection: projectionMod,
+            compositor: compositorMod,
+            remoteGPU: remoteGPUMod,
+            hqRender: hqRenderMod,
+        });
+
+        // Initialize modules that need setup
+        if (postMod && postMod.init) postMod.init(engine.getRenderer(), engine.getScene(), engine.getCamera());
+        if (colorsMod && colorsMod.init) colorsMod.init();
+        if (audioMod && audioMod.init) audioMod.init();
+        if (animMod && animMod.init) animMod.init();
+        if (reactivityMod && reactivityMod.init) reactivityMod.init();
+        if (liveMod && liveMod.init) liveMod.init();
+        if (lfoMod && lfoMod.init) lfoMod.init();
+        if (journeyMod && journeyMod.init) journeyMod.init();
+        if (presetsMod && presetsMod.init) presetsMod.init();
+        if (lightsMod && lightsMod.init) lightsMod.init();
+
+        // v7.0: Build light cards UI after lights module is ready
+        if (lightsMod) buildLightCards(lightsMod);
+
+        // Initialize UI (must be after modules are registered)
+        ui.init();
+
+        // Initial load
+        await engine.fetchAndBuildParams('mandelbox');
+        engine.loadManifold();
+
+        // v7.0: Build light cards dynamically from lights module metadata
+        function buildLightCards(lightsModule) {
+            const container = document.getElementById('light-cards');
+            if (!container || !lightsModule) return;
+            container.innerHTML = '';
+            const count = lightsModule.getLightCount ? lightsModule.getLightCount() : 8;
+            for (let i = 0; i < count; i++) {
+                const name = lightsModule.getLightName ? lightsModule.getLightName(i) : `Light ${i}`;
+                const band = lightsModule.getLightBand ? lightsModule.getLightBand(i) : '';
+                const card = document.createElement('div');
+                card.className = 'light-card';
+                card.innerHTML = `
+                    <div class="light-card-header">
+                        <span class="light-name">${name}</span>
+                        <span class="light-band">${band}</span>
+                    </div>
+                    <div class="control-group">
+                        <label>Intensity <span class="range-value" id="light-${i}-int-val">1.00</span></label>
+                        <input type="range" min="0" max="3" step="0.05" value="1.0" id="light-${i}-intensity">
+                    </div>
+                `;
+                container.appendChild(card);
+
+                const slider = card.querySelector(`#light-${i}-intensity`);
+                const valSpan = card.querySelector(`#light-${i}-int-val`);
+                slider.addEventListener('input', () => {
+                    valSpan.textContent = parseFloat(slider.value).toFixed(2);
+                    lightsModule.setLightParam(i, 'intensity', parseFloat(slider.value));
+                });
+            }
+        }
+
+        // v7.0: Wire multi-light toggle
+        document.getElementById('multi-light-toggle')?.addEventListener('change', (e) => {
+            const on = e.target.checked;
+            document.getElementById('light-controls').style.display = on ? 'block' : 'none';
+            if (lightsMod) lightsMod.enable(on);
+            if (on && engine.isGPUFractalActive && engine.isGPUFractalActive()) {
+                engine.setFractalUniform('uLegacyLighting', 0);
+            }
+        });
+
+        // v7.0: Wire legacy lighting toggle
+        document.getElementById('legacy-lighting-toggle')?.addEventListener('change', (e) => {
+            const legacyOn = e.target.checked;
+            if (engine.isGPUFractalActive && engine.isGPUFractalActive()) {
+                engine.setFractalUniform('uLegacyLighting', legacyOn ? 1 : 0);
+            }
+        });
+
+        // v7.0: Wire Projection Mode dropdown (Task #10)
+        document.getElementById('projection-mode')?.addEventListener('change', (e) => {
+            const mode = parseInt(e.target.value);
+            if (projectionMod) projectionMod.setMode(mode);
+            const names = ['Perspective', 'Equirectangular (360)', 'Fisheye (Dome)', 'Stereo Left', 'Stereo Right'];
+            document.getElementById('projection-val').textContent = names[mode] || 'Perspective';
+            // Show/hide conditional sliders
+            document.getElementById('dome-angle-group').style.display = mode === 2 ? 'block' : 'none';
+            document.getElementById('eye-sep-group').style.display = (mode === 3 || mode === 4) ? 'block' : 'none';
+        });
+
+        document.getElementById('dome-angle-slider')?.addEventListener('input', (e) => {
+            const deg = parseFloat(e.target.value);
+            document.getElementById('dome-angle-val').textContent = deg;
+            if (projectionMod) projectionMod.setDomeAngle(deg * Math.PI / 180);
+        });
+
+        document.getElementById('eye-sep-slider')?.addEventListener('input', (e) => {
+            const v = parseFloat(e.target.value);
+            document.getElementById('eye-sep-val').textContent = v.toFixed(3);
+            if (projectionMod) projectionMod.setEyeSeparation(v);
+        });
+
+        // v7.0: Wire Path Tracing toggle (Task #12)
+        document.getElementById('pt-toggle')?.addEventListener('change', (e) => {
+            engine.enablePathTracing(e.target.checked);
+            document.getElementById('pt-status').textContent = e.target.checked ? 'Active' : 'Off';
+            document.getElementById('pt-convergence').style.display = e.target.checked ? 'block' : 'none';
+        });
+
+        // Update PT convergence bar every 250ms
+        setInterval(() => {
+            if (engine.isPathTracingActive && engine.isPathTracingActive()) {
+                const fill = document.getElementById('pt-convergence-fill');
+                if (fill) {
+                    const ratio = engine.getPTConvergenceRatio ? engine.getPTConvergenceRatio() : 0;
+                    fill.style.width = (ratio * 100).toFixed(0) + '%';
+                }
+            }
+        }, 250);
+
+        // v7.0: Wire Compositor (Task #15)
+        document.getElementById('compositor-toggle')?.addEventListener('change', (e) => {
+            const comp = engine.getCompositorModule();
+            if (!comp) return;
+            if (comp.enable) comp.enable(e.target.checked);
+            document.getElementById('compositor-controls').style.display = e.target.checked ? 'block' : 'none';
+
+            if (e.target.checked) {
+                // Assign current fractal to Layer 0 (shares live material — zero extra update code)
+                const currentMat = engine.getGPUFractalMaterial();
+                if (currentMat && comp.setLayerFractal) {
+                    comp.setLayerFractal(0, engine.getCurrentManifoldType(), currentMat);
+                }
+                // Auto-select Layer 1 if not yet set
+                const l1Select = document.getElementById('compositor-layer1-type');
+                if (l1Select && !comp.isLayerActive(1)) {
+                    const currentType = engine.getCurrentManifoldType();
+                    let targetIdx = 0;
+                    for (let i = 0; i < l1Select.options.length; i++) {
+                        if (l1Select.options[i].value !== currentType) {
+                            targetIdx = i;
+                            break;
+                        }
+                    }
+                    l1Select.selectedIndex = targetIdx;
+                    l1Select.dispatchEvent(new Event('change'));
+                }
+            }
+        });
+
+        // Populate Layer 1 type dropdown from GPU_FRACTALS
+        const layer1Select = document.getElementById('compositor-layer1-type');
+        if (layer1Select) {
+            const gpuFractals = engine.getGPUFractals ? engine.getGPUFractals() : [];
+            const displayNames = engine.getDisplayNames ? engine.getDisplayNames() : {};
+            gpuFractals.forEach(type => {
+                const opt = document.createElement('option');
+                opt.value = type;
+                opt.textContent = displayNames[type] || type;
+                layer1Select.appendChild(opt);
+            });
+            layer1Select.addEventListener('change', (e) => {
+                const comp = engine.getCompositorModule();
+                if (comp && fractalsMod && fractalsMod.createFractalMaterial) {
+                    const mat = fractalsMod.createFractalMaterial(e.target.value, {});
+                    if (mat && comp.setLayerFractal) {
+                        comp.setLayerFractal(1, e.target.value, mat);
+                        engine.setCompositorLayer1Material(mat);
+                    }
+                }
+            });
+        }
+
+        document.getElementById('comp-opacity1')?.addEventListener('input', (e) => {
+            const v = parseFloat(e.target.value);
+            document.getElementById('comp-opacity1-val').textContent = v.toFixed(2);
+            const comp = engine.getCompositorModule();
+            if (comp && comp.setLayerOpacity) comp.setLayerOpacity(1, v);
+        });
+
+        document.getElementById('compositor-blend-mode')?.addEventListener('change', (e) => {
+            const comp = engine.getCompositorModule();
+            if (comp && comp.setBlendMode) comp.setBlendMode(parseInt(e.target.value));
+        });
+
+        document.getElementById('comp-feedback')?.addEventListener('input', (e) => {
+            const v = parseFloat(e.target.value);
+            document.getElementById('comp-feedback-val').textContent = v.toFixed(2);
+            const comp = engine.getCompositorModule();
+            if (comp && comp.setFeedbackStrength) comp.setFeedbackStrength(v);
+        });
+
+        // Mobile hamburger menu toggle
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const sidebar = document.getElementById('sidebar');
+        if (mobileBtn && sidebar) {
+            mobileBtn.addEventListener('click', () => {
+                mobileBtn.classList.toggle('active');
+                sidebar.classList.toggle('mobile-open');
+            });
+            // Close drawer when clicking on canvas (touch-friendly)
+            document.getElementById('canvas-container').addEventListener('click', () => {
+                if (sidebar.classList.contains('mobile-open')) {
+                    mobileBtn.classList.remove('active');
+                    sidebar.classList.remove('mobile-open');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
