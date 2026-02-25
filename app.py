@@ -1,29 +1,19 @@
 """Manifold Visualizer — Flask backend.
 
-v9.0: Slimmed to live/radio APIs only. Manifold generation, presets,
-and GPU rendering are served by FastAPI on the GPU server.
-This Flask instance handles SuperCollider + Icecast (localhost services).
-
+Serves manifold generation, presets, and live performance APIs.
 Also serves as a fallback when the GPU server is unreachable — nginx
 routes to this if the GPU upstream returns 502/503/504.
 """
 
-import json
 import os
 import re
 import subprocess
 import sys
-import urllib.request
-from flask import Flask, Response, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request
 
 # Add lambda/ to sys.path so we can import from it (can't use 'from lambda.x'
 # because 'lambda' is a Python keyword)
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "lambda"))
-
-try:
-    import requests as http_requests
-except ImportError:
-    http_requests = None
 
 app = Flask(__name__)
 
@@ -226,46 +216,6 @@ def live_status():
         connected = False
 
     return jsonify({"connected": connected})
-
-
-# ---------------------------------------------------------------------------
-# Radio stream proxy endpoints
-# ---------------------------------------------------------------------------
-
-@app.route("/api/radio/now-playing")
-def radio_now_playing():
-    """Proxy now-playing metadata from the web player."""
-    try:
-        if http_requests:
-            r = http_requests.get("http://localhost:7777/api/now-playing", timeout=2)
-            data = r.json()
-            return jsonify(data)
-        else:
-            req = urllib.request.Request("http://localhost:7777/api/now-playing")
-            with urllib.request.urlopen(req, timeout=2) as resp:
-                data = json.loads(resp.read().decode())
-                return jsonify(data)
-    except Exception:
-        return jsonify({"playing": False, "track": "", "bpm": 0, "key": "", "mode": ""})
-
-
-@app.route("/api/radio/stream")
-def radio_stream_proxy():
-    """Proxy the Icecast stream for CORS-safe Web Audio consumption."""
-    def generate():
-        try:
-            req = urllib.request.Request("http://localhost:8000/radio")
-            resp = urllib.request.urlopen(req)
-            while True:
-                chunk = resp.read(4096)
-                if not chunk:
-                    break
-                yield chunk
-        except Exception:
-            pass
-
-    return Response(generate(), mimetype='audio/mpeg',
-                    headers={'Cache-Control': 'no-cache'})
 
 
 # ---------------------------------------------------------------------------

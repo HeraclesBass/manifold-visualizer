@@ -1,8 +1,8 @@
 /**
  * audio.js — Enhanced Web Audio API integration with 7-band perceptual analysis,
- * beat detection, spectral flux, radio stream source, BPM clock, and now-playing metadata.
+ * beat detection, spectral flux, BPM clock, and now-playing metadata.
  *
- * Sources: microphone, audio file, Icecast radio stream.
+ * Sources: microphone, audio file.
  * Exports smoothed per-band values (0-1) plus beat/flux/energy/bpmBeat signals.
  */
 
@@ -15,7 +15,6 @@ let analyser = null;
 let source = null;
 let frequencyData = null;
 let audioElement = null;
-let radioElement = null;
 
 // AudioWorklet state
 let workletNode = null;
@@ -37,7 +36,7 @@ let gpuTimeDomainData = null;
 let active = false;
 let reactive = false;
 let sensitivity = 0.5;
-let sourceType = 'none'; // 'mic' | 'file' | 'radio' | 'none'
+let sourceType = 'none'; // 'mic' | 'file' | 'none'
 
 // 7 perceptual frequency bands (0-1, EMA smoothed)
 let subBass = 0;   // 20-60 Hz
@@ -78,7 +77,7 @@ let prevEnergy = 0;
 
 // BPM clock
 let bpmClock = { bpm: 0, phase: 0, beatSignal: 0 };
-let bpmManual = false;       // true when user or radio metadata set BPM
+let bpmManual = false;       // true when user sets BPM manually
 let detectedBPM = 0;         // from worklet autocorrelation
 let bpmConfidence = 0;
 
@@ -246,10 +245,6 @@ function disconnectSource() {
         audioElement.pause();
         audioElement = null;
     }
-    if (radioElement) {
-        radioElement.pause();
-        radioElement = null;
-    }
     if (nowPlayingPollTimer) {
         clearInterval(nowPlayingPollTimer);
         nowPlayingPollTimer = null;
@@ -347,58 +342,6 @@ export async function loadAudioFile(file) {
         active = false;
         sourceType = 'none';
     }
-}
-
-// --- Radio Stream Source ---
-
-export async function connectRadioStream(url = '/api/radio/stream') {
-    await ensureContext();
-    disconnectSource();
-
-    const audio = new Audio();
-    audio.crossOrigin = 'anonymous';
-    audio.src = url;
-
-    source = audioCtx.createMediaElementSource(audio);
-
-    // Always connect analyser (needed for GPU compute time-domain capture)
-    source.connect(analyser);
-
-    if (workletAvailable && !gpuComputeAvailable) {
-        workletNode = createWorkletNode();
-        source.connect(workletNode);
-        workletNode.connect(audioCtx.destination);
-    } else {
-        // GPU compute or fallback: analyser → destination for playback
-        analyser.connect(audioCtx.destination);
-    }
-
-    try {
-        await audio.play();
-        radioElement = audio;
-        active = true;
-        reactive = true;
-        sourceType = 'radio';
-
-        // Start polling now-playing metadata
-        fetchNowPlaying();
-        nowPlayingPollTimer = setInterval(fetchNowPlaying, 10000);
-    } catch (err) {
-        console.warn('audio.js: Failed to connect radio stream:', err.message);
-        active = false;
-        sourceType = 'none';
-    }
-}
-
-// --- Now Playing Metadata ---
-
-export async function fetchNowPlaying() {
-    try {
-        const resp = await fetch('/api/radio/now-playing');
-        const data = await resp.json();
-        nowPlaying = data;
-        if (data.bpm && data.bpm > 0) setBPM(data.bpm);
-    } catch (e) { /* silent */ }
 }
 
 // --- BPM Clock ---
@@ -762,9 +705,6 @@ export function init() {
                 if (ok) {
                     micBtn.classList.add('active');
                     document.getElementById('audio-file-btn')?.classList.remove('active');
-                    document.getElementById('audio-radio-btn')?.classList.remove('active');
-                    const np = document.getElementById('now-playing-panel');
-                    if (np) np.style.display = 'none';
                 }
             }
         });
@@ -784,9 +724,6 @@ export function init() {
                         fileBtn.classList.add('active');
                         fileBtn.textContent = 'Playing';
                         document.getElementById('audio-mic-btn')?.classList.remove('active');
-                        document.getElementById('audio-radio-btn')?.classList.remove('active');
-                        const np = document.getElementById('now-playing-panel');
-                        if (np) np.style.display = 'none';
                         // Auto-enable reactive mode
                         const reactiveToggle = document.getElementById('audio-reactive-toggle');
                         if (reactiveToggle && !reactiveToggle.checked) {
@@ -801,46 +738,6 @@ export function init() {
                     console.error('audio.js: File load error:', err);
                     fileBtn.textContent = 'Error';
                     setTimeout(() => { fileBtn.textContent = 'File'; }, 2000);
-                }
-            }
-        });
-    }
-
-    // Radio stream button
-    const radioBtn = document.getElementById('audio-radio-btn');
-    if (radioBtn) {
-        radioBtn.addEventListener('click', async () => {
-            if (active && sourceType === 'radio') {
-                stop();
-                radioBtn.classList.remove('active');
-                const np = document.getElementById('now-playing-panel');
-                if (np) np.style.display = 'none';
-            } else {
-                radioBtn.textContent = 'Connecting...';
-                try {
-                    await connectRadioStream();
-                    if (active) {
-                        radioBtn.classList.add('active');
-                        radioBtn.textContent = 'Radio';
-                        document.getElementById('audio-mic-btn')?.classList.remove('active');
-                        const fb = document.getElementById('audio-file-btn');
-                        if (fb) { fb.classList.remove('active'); fb.textContent = 'File'; }
-                        const np = document.getElementById('now-playing-panel');
-                        if (np) np.style.display = 'block';
-                        // Auto-enable reactive mode
-                        const reactiveToggle = document.getElementById('audio-reactive-toggle');
-                        if (reactiveToggle && !reactiveToggle.checked) {
-                            reactiveToggle.checked = true;
-                            reactiveToggle.dispatchEvent(new Event('change'));
-                        }
-                    } else {
-                        radioBtn.textContent = 'Failed';
-                        setTimeout(() => { radioBtn.textContent = 'Radio'; }, 2000);
-                    }
-                } catch (err) {
-                    console.warn('audio.js: Radio connect error:', err);
-                    radioBtn.textContent = 'Offline';
-                    setTimeout(() => { radioBtn.textContent = 'Radio'; }, 2000);
                 }
             }
         });
