@@ -45,3 +45,7 @@ python app.py
 ```
 
 WebGPU requires Chrome 113+ or Firefox Nightly with `dom.webgpu.enabled`.
+
+---
+
+Built by [D. Michael Piscitelli](https://github.com/HeraclesBass) | [herakles.dev](https://herakles.dev)
