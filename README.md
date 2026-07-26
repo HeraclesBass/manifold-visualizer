@@ -2,7 +2,7 @@
 
 Real-time mathematical surface visualization using WebGPU compute shaders. Renders 25+ manifold types including Klein bottles, Calabi-Yau manifolds, Hopf fibrations, and exotic surfaces with GPU-accelerated post-processing.
 
-**Live:** [manifold.herakles.dev](https://manifold.herakles.dev)
+**Deployment:** Self-hosted at `manifold.herakles.dev` — access-controlled, not a public demo. Run locally with the instructions below.
 
 ## Features
 
