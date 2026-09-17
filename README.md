@@ -4,6 +4,12 @@ Real-time mathematical surface visualization using WebGPU compute shaders. Rende
 
 **Deployment:** Self-hosted at `manifold.herakles.dev` — access-controlled, not a public demo. Run locally with the instructions below.
 
+<p align="center">
+  <img src="docs/screenshots/mandelbox.jpg" width="32%" alt="Mandelbox GPU fractal, raymarched">
+  <img src="docs/screenshots/klein-bottle.png" width="32%" alt="Klein bottle mesh">
+  <img src="docs/screenshots/mandelbulb.png" width="32%" alt="Mandelbulb GPU fractal">
+</p>
+
 ## Features
 
 - **25+ manifold types** — Klein bottle, Mobius strip, Boy's surface, Calabi-Yau, trefoil knot, Costa surface, Hopf fibration, and more
